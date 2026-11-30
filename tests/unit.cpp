@@ -51,6 +51,11 @@ void models() {
     const auto member = Json{{"user", {{"id", "42"}, {"username", "cavan"}}}, {"nick", nullptr},
         {"roles", Json::array({"5"})}, {"joined_at", "2026-10-20T00:00:00Z"}}.get<discord::Member>();
     CHECK(member.roles == std::vector<Snowflake>{5} && !member.nickname && !member.pending);
+    const auto replied = Json{{"id", "7"}, {"channel_id", "200"}, {"author", {{"id", "42"}, {"username", "cavan"}}},
+        {"content", "hi"}, {"message_reference", {{"message_id", "6"}}}, {"flags", 2}}.get<discord::Message>();
+    CHECK(replied.reference == std::optional<discord::Snowflake>{6} && replied.flags == 2);
+    const auto plain = Json{{"id", "8"}, {"channel_id", "200"}, {"author", {{"id", "42"}, {"username", "cavan"}}}}.get<discord::Message>();
+    CHECK(!plain.reference && plain.flags == 0);
     discord::MessageOptions options;
     options.content = "hello @everyone";
     options.reply_to = Snowflake{123};

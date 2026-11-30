@@ -197,6 +197,9 @@ void from_json(const Json& in, Message& value) {
     value.attachments = in.value("attachments", std::vector<Attachment>{});
     value.pinned = in.value("pinned", false);
     value.tts = in.value("tts", false);
+    if (const auto found = in.find("message_reference"); found != in.end() && found->is_object())
+        value.reference = optional_field<Snowflake>(*found, "message_id");
+    value.flags = in.value("flags", std::uint64_t{});
 }
 Channel Message::channel() const {
     Channel result;

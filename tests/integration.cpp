@@ -94,7 +94,13 @@ int main(int argc, char** argv) {
         });
         client.on_message([&](const discord::Message& message) {
             ++messages; (void)router.process(message);
-            if (message.id == discord::Snowflake{301}) throw std::runtime_error("handled callback error");
+            if (message.id == discord::Snowflake{301}) {
+                check(message.reference == std::optional<discord::Snowflake>{900} && message.flags == 2,
+                      "Reply reference or flags were not parsed");
+                throw std::runtime_error("handled callback error");
+            }
+            if (message.reference || message.flags)
+                throw std::runtime_error("Unreferenced message gained a reference");
         });
         client.on_error([&](const std::exception& error) {
             if (std::string(error.what()) != "handled callback error") throw;

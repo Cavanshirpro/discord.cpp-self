@@ -234,7 +234,10 @@ class Gateway(socketserver.BaseRequestHandler):
                     if state.mode == "basic" and connection == 1:
                         packet(0, {"id": "100", "global_name": "updated"}, "USER_UPDATE")
                         packet(0, message("300", '!echo "two words" three'), "MESSAGE_CREATE")
-                        packet(0, message("301", '!echo "two words" three', "999"), "MESSAGE_CREATE")
+                        replied = message("301", '!echo "two words" three', "999")
+                        replied["message_reference"] = {"message_id": "900"}
+                        replied["flags"] = 2
+                        packet(0, replied, "MESSAGE_CREATE")
                         packet(0, {"id": "300", "channel_id": "200", "content": "changed", "edited_timestamp": None}, "MESSAGE_UPDATE")
                         packet(0, {"ids": ["300", "301"], "channel_id": "200"}, "MESSAGE_DELETE_BULK")
                     if state.mode == "overflow":

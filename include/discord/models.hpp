@@ -217,6 +217,8 @@ public:
     std::vector<Attachment> attachments; ///< Existing attachment metadata.
     bool pinned = false; ///< Whether the message is pinned.
     bool tts = false; ///< Whether the message is marked text-to-speech.
+    std::optional<Snowflake> reference; ///< Message this one replies to, when present.
+    std::uint64_t flags = 0; ///< Discord message-flag bitmask; 0 when absent.
 
     /// @brief Return a bound channel handle without an HTTP metadata request.
     [[nodiscard]] Channel channel() const;

@@ -102,7 +102,7 @@ rate-limit retry budget is exhausted.
 | `UserProfile` | `user`, optional bio/pronouns/premium date/friend count, mutual guild IDs, original `data` JSON |
 | `Relationship` | `id`, type, optional user and nickname |
 | `Channel` | `id`, optional guild/parent/topic, name/type, recipients, position and NSFW |
-| `Message` | IDs, author, content, timestamp/edit timestamp, attachments, pinned and TTS |
+| `Message` | IDs, author, content, timestamp/edit timestamp, attachments, pinned, TTS, reply `reference` and `flags` |
 | `Attachment` | ID, filename, URL and byte size; uploads are not implemented |
 
 String IDs require `Snowflake{"123456789012345678"}`. Integer IDs can use

@@ -6,6 +6,8 @@
   `Channel::pins()` for pin and read-state operations.
 - Add `Client::set_presence()` for Gateway status updates (`online`, `idle`,
   `dnd`, `invisible`), queued until the session is established.
+- Parse `Message::reference` (reply target) and `Message::flags` from
+  `MESSAGE_CREATE` payloads instead of dropping them.
 
 ## v0.2.3 (package 0.2.3) - 2026-11-30
 
