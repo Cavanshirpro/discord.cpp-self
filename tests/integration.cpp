@@ -72,6 +72,8 @@ int main(int argc, char** argv) {
             sent.pin(); sent.unpin(); sent.acknowledge(); sent.acknowledge(true);
             check(client.channel(200).pins().size() == 1, "Pin listing failed");
             check(client.channel(200).history(1).size() == 1, "History failed");
+            const auto search = client.search_messages(400, "hello");
+            check(search.total_results == 1 && search.messages.size() == 1, "Message search failed");
             check(client.channel(200).fetch_message(900).id == discord::Snowflake{900}, "User message lookup failed");
             for (const auto missing : {901, 902}) {
                 bool not_found = false;

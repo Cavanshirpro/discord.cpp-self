@@ -3,6 +3,7 @@
 // Licensed under LGPL-3.0-or-later; see NOTICE, LICENSE and COPYING.
 #include "internal.hpp"
 #include <algorithm>
+#include <cctype>
 #include <array>
 #include <condition_variable>
 #include <cstdlib>
@@ -302,5 +303,32 @@ std::string token_from_env(const char* name) {
     const auto* value = std::getenv(name);
     if (!value || !*value) throw Error(std::string("Set the ") + name + " environment variable first");
     return value;
+}
+MessageSearchResult Client::search_messages(Snowflake guild_id, std::string content,
+    std::optional<Snowflake> channel_id, int limit, int offset) const {
+    if (limit < 1 || limit > 25) throw std::invalid_argument("Search limit must be between 1 and 25");
+    if (offset < 0 || offset > 9975) throw std::invalid_argument("Search offset must be between 0 and 9975");
+    auto encode = [](const std::string& value) {
+        static constexpr char hex[] = "0123456789ABCDEF";
+        std::string out;
+        for (unsigned char c : value) {
+            if (std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') out.push_back(static_cast<char>(c));
+            else { out.push_back('%'); out.push_back(hex[c >> 4]); out.push_back(hex[c & 15]); }
+        }
+        return out;
+    };
+    std::string path = "/guilds/" + guild_id.str() + "/messages/search?limit=" + std::to_string(limit) +
+                       "&offset=" + std::to_string(offset);
+    if (!content.empty()) path += "&content=" + encode(content);
+    if (channel_id) path += "&channel_id=" + channel_id->str();
+    const auto data = request("GET", path);
+    if (!data.is_object()) throw ProtocolError("Message search response must be an object");
+    if (data.value("code", 0) == 110000) throw HttpError(202, 110000, data.value("message", "Index not yet available"), data);
+    MessageSearchResult result;
+    result.total_results = data.value("total_results", 0);
+    for (const auto& group : data.value("messages", Json::array()))
+        if (group.is_array()) for (const auto& item : group)
+            if (item.is_object()) result.messages.push_back(item.get<Message>());
+    return result;
 }
 }

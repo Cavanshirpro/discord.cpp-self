@@ -25,6 +25,11 @@ struct ClientOptions {
 /// @brief Whether this build links the curl-impersonate API. No network request is made.
 [[nodiscard]] bool supports_browser_impersonation() noexcept;
 
+/// @brief Flattened guild message-search result.
+struct MessageSearchResult {
+    int total_results = 0; ///< Total matches reported by Discord.
+    std::vector<Message> messages; ///< Flattened matches (outer context groups are collapsed).
+};
 /// @brief Initial authenticated Gateway state; guild entries may be partial.
 struct Ready {
     User user; ///< Logged-in user account.
@@ -119,6 +124,11 @@ public:
     [[nodiscard]] Channel fetch_channel(Snowflake id) const;
     /// @brief Fetch a user; fall back to its visible profile only on HTTP 403/code 40001.
     [[nodiscard]] User fetch_user(Snowflake id) const;
+    /// @brief Search a guild's messages by content and filters; returns flattened matches.
+    /// @throws HttpError With status 202/code 110000 when the guild is not yet indexed.
+    [[nodiscard]] MessageSearchResult search_messages(Snowflake guild_id,
+        std::string content = {}, std::optional<Snowflake> channel_id = {},
+        int limit = 25, int offset = 0) const;
     /// @brief Fetch the current account over REST; works after login() without run().
     [[nodiscard]] User fetch_me() const;
     /// @brief Fetch the account's guild list, requesting approximate counts where available.
