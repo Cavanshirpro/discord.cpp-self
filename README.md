@@ -38,6 +38,8 @@ int main() {
 ## What works
 
 - Send, reply, edit, delete, reactions, message history and DMs.
+- Pin/unpin messages, list channel pins and mark messages read.
+- Gateway presence/status updates (`online`, `idle`, `dnd`, `invisible`).
 - Fetch users, profiles, guilds, channels, members and relationships.
 - Multiple event listeners and own-message prefix commands with quoted arguments.
 - Gateway heartbeats, reconnect/resume, fragmented frames and zlib-stream decompression.
