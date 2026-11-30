@@ -98,6 +98,10 @@ public:
     /// @brief Stop event processing and interrupt transport/rate-limit waits.
     /// Safe from callbacks or another normal thread; not an OS signal handler.
     void close() noexcept;
+
+    /// @brief Queue a Gateway presence update (op 3); sent on the next Gateway pass.
+    /// @throws std::invalid_argument For an unsupported status or a negative since.
+    void set_presence(Presence presence) const;
     /// @brief Return whether a run() call is active, including connection setup.
     [[nodiscard]] bool is_running() const noexcept;
     /// @brief Return the cached logged-in user after READY, or nullopt before it.

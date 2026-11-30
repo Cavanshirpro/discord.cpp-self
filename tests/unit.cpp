@@ -79,6 +79,10 @@ void commands_and_cache() {
     throws<std::invalid_argument>([] { (void)split_arguments("'unfinished"); });
     throws<std::invalid_argument>([] { (void)split_arguments("unfinished\\"); });
     discord::Client client;
+    client.set_presence({.status = "dnd"});
+    throws<std::invalid_argument>([] { discord::Client quiet; quiet.set_presence({.status = "away"}); });
+    throws<std::invalid_argument>([] { discord::Client quiet; quiet.set_presence({.status = "idle", .since = -1}); });
+    throws<std::invalid_argument>([] { discord::Client quiet; quiet.set_presence({.status = "online", .since = 1}); });
     discord::Commands commands(client);
     commands.add("ping", [](const auto&) {});
     CHECK(commands.names() == std::vector<std::string>{"ping"});

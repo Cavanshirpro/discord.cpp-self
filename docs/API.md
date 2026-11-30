@@ -133,6 +133,7 @@ sent.pin();
 sent.unpin();
 sent.acknowledge();
 auto pinned = channel.pins();
+client.set_presence({.status = "idle", .since = 1700000000000});
 ```
 
 `history(limit=50, before={})` accepts 1–100 and returns newest first.
@@ -143,6 +144,9 @@ a bound handle; `jump_url()` formats a guild/DM message URL.
 `pin()`/`unpin()` change the pin state of one message, `pins()` lists the
 channel's pinned messages in the API's order, and `acknowledge(mention=false)`
 marks the message read; mention additionally records a notification count.
+`set_presence()` queues a Gateway status update (`online`, `idle`, `dnd` or
+`invisible`); `since` is only valid with `idle` and the update is sent once the
+session is established.
 
 `MessageOptions` contains `content`, `allow_mentions=false`,
 `mention_author=false` and optional `reply_to`. Empty new message text is rejected.

@@ -2,6 +2,8 @@
 // Copyright (C) 2026 Cavanshirpro
 // Licensed under LGPL-3.0-or-later; see NOTICE, LICENSE and COPYING.
 #include "internal.hpp"
+#include <algorithm>
+#include <array>
 #include <condition_variable>
 #include <cstdlib>
 #include <limits>
@@ -43,6 +45,8 @@ struct Client::Impl {
     std::deque<RawEvent> events;
     bool done = false;
     std::exception_ptr failure;
+    mutable std::mutex presence_mutex;
+    std::optional<Json> pending_presence;
     std::vector<std::function<void(const Ready&)>> ready_handlers;
     std::vector<std::function<void(const Message&)>> message_handlers;
     std::vector<std::function<void(const MessageUpdate&)>> edit_handlers;
@@ -183,6 +187,15 @@ void Client::run(std::string token) {
                     throw Error("Event queue is full; shorten callbacks or increase event_queue_size");
                 impl_->events.push_back(std::move(event));
                 impl_->changed.notify_one();
+            }, [&]() -> std::vector<Json> {
+                // Presence updates wait until the session is established; the
+                // Gateway drains one queued update per outbound pass.
+                std::lock_guard lock(impl_->presence_mutex);
+                if (!impl_->pending_presence) return {};
+                std::vector<Json> packets;
+                packets.push_back({{"op", 3}, {"d", *impl_->pending_presence}});
+                impl_->pending_presence.reset();
+                return packets;
             });
             gateway.run();
         } catch (...) { std::lock_guard lock(impl_->queue_mutex); impl_->failure = std::current_exception(); }
@@ -212,6 +225,21 @@ void Client::close() noexcept {
     { std::lock_guard lock(impl_->queue_mutex); impl_->stop = true; }
     impl_->rest->cancel();
     impl_->changed.notify_all();
+}
+void Client::set_presence(Presence presence) const {
+    static constexpr std::array statuses{"online", "idle", "dnd", "invisible"};
+    if (std::find(statuses.begin(), statuses.end(), presence.status) == statuses.end())
+        throw std::invalid_argument("Presence status must be online, idle, dnd or invisible");
+    if (presence.since) {
+        if (*presence.since < 0) throw std::invalid_argument("Presence since must not be negative");
+        if (presence.status != "idle") throw std::invalid_argument("Presence since is only valid for the idle status");
+    }
+    Json payload{{"status", presence.status},
+                 {"since", presence.since ? Json(*presence.since) : Json(nullptr)},
+                 {"afk", presence.afk},
+                 {"activities", Json::array()}};
+    std::lock_guard lock(impl_->presence_mutex);
+    impl_->pending_presence = std::move(payload);
 }
 bool Client::is_running() const noexcept { return impl_->running; }
 std::chrono::milliseconds Client::latency() const noexcept { return std::chrono::milliseconds{impl_->latency.load()}; }

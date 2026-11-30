@@ -88,7 +88,9 @@ int main(int argc, char** argv) {
             client.send_friend_request(100);
             check(client.fetch_channel(200).id == discord::Snowflake{200}, "Fetch channel failed");
             check(client.create_dm(100).id == discord::Snowflake{200}, "DM failed");
-            client.channel(200).typing(); sent.remove();
+            client.channel(200).typing();
+            client.set_presence({.status = "dnd"});
+            sent.remove();
         });
         client.on_message([&](const discord::Message& message) {
             ++messages; (void)router.process(message);

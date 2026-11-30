@@ -156,6 +156,13 @@ struct MessageOptions {
     [[nodiscard]] Json json() const;
 };
 
+/// @brief Presence payload for Gateway status updates; queued until the Gateway is ready.
+struct Presence {
+    std::string status = "online"; ///< One of online, idle, dnd or invisible.
+    std::optional<std::int64_t> since; ///< Idle start in unix milliseconds; only valid for idle.
+    bool afk = false; ///< Whether the account is marked away.
+};
+
 class Message;
 /// @brief Channel snapshot or ID-only handle with helpers bound to a live client.
 /// Network helpers are synchronous and fail with Error if the client no longer exists.

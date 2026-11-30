@@ -26,6 +26,7 @@ class State:
         self.connections = 0
         self.sends = 0
         self.heartbeats = 0
+        self.presences = []
         self.errors = []
         self.operations = []
         self.replies = []
@@ -212,6 +213,9 @@ class Gateway(socketserver.BaseRequestHandler):
                     state.heartbeats += 1
                     if state.mode != "missing_ack":
                         packet(11, None)
+                elif value["op"] == 3:
+                    assert value["d"]["status"] in ("online", "idle", "dnd", "invisible"), "Unexpected presence status"
+                    state.presences.append(value["d"])
                 elif value["op"] in (2, 6):
                     assert value["d"]["token"] == "offline-token", "Unexpected fixture credential"
                     identified, start = True, time.monotonic()
@@ -312,6 +316,7 @@ def main():
                 assert ("DELETE", "/api/channels/200/messages/900/pins") in state.operations
                 assert ("POST", "/api/channels/200/messages/900/ack") in state.operations
                 assert ("GET", "/api/channels/200/pins") in state.operations
+                assert [item["status"] for item in state.presences] == ["dnd"], state.presences
             if mode == "auto_reply":
                 assert state.sends == 2, f"Unexpected auto-reply count: {state.sends}"
                 assert [item["message_reference"]["message_id"] for item in state.replies] == ["310", "320"]

@@ -4,6 +4,8 @@
 
 - Add `Message::pin()`, `Message::unpin()`, `Message::acknowledge()` and
   `Channel::pins()` for pin and read-state operations.
+- Add `Client::set_presence()` for Gateway status updates (`online`, `idle`,
+  `dnd`, `invisible`), queued until the session is established.
 
 ## v0.2.3 (package 0.2.3) - 2026-11-30
 
