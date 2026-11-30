@@ -221,6 +221,13 @@ std::vector<Message> Channel::pins() const {
     for (const auto& item : data) result.push_back(bound_message(item, rest));
     return result;
 }
+void Channel::delete_messages(const std::vector<Snowflake>& ids) const {
+    if (ids.size() < 2 || ids.size() > 100) throw std::invalid_argument("Bulk delete needs 2..100 message IDs");
+    std::vector<std::string> values;
+    values.reserve(ids.size());
+    for (const auto& message_id : ids) values.push_back(message_id.str());
+    lock_rest(rest_)->request("POST", "/channels/" + this->id.str() + "/messages/bulk-delete", {{"messages", values}});
+}
 void from_json(const Json& in, Message& value) {
     value.id = in.at("id").get<Snowflake>();
     value.channel_id = in.at("channel_id").get<Snowflake>();

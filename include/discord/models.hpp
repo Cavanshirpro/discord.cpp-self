@@ -227,6 +227,8 @@ public:
     [[nodiscard]] std::vector<Message> history(int limit = 50, std::optional<Snowflake> before = {}) const;
     /// @brief Fetch this channel's pinned messages in the API's returned order.
     [[nodiscard]] std::vector<Message> pins() const;
+    /// @brief Bulk-delete 2..100 messages; requires MANAGE_MESSAGES permission.
+    void delete_messages(const std::vector<Snowflake>& ids) const;
     /// @brief Send one typing indicator; does not start a background repeating task.
     void typing() const;
 

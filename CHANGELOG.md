@@ -19,6 +19,7 @@
   offline fixture covers the happy path.
 - Add `Message::forward(target_channel, content = {})` for forwarding a message;
   offline fixture covers the route and reference.
+- Add `Channel::delete_messages(ids)` for 2..100 message bulk deletion.
 
 ## v0.2.3 (package 0.2.3) - 2026-11-30
 

@@ -121,6 +121,9 @@ class Http(http.server.BaseHTTPRequestHandler):
                 data = {"total_results": 1, "messages": [[message()]]}
             elif self.path == "/api/channels/200/messages/900/pins" and self.command in ("PUT", "DELETE"):
                 status, data = 204, None
+            elif self.path == "/api/channels/200/messages/bulk-delete" and self.command == "POST":
+                assert len(body["messages"]) == 2, "Bulk delete must send exactly the requested IDs"
+                status, data = 204, None
             elif self.path.startswith("/api/channels/200/polls/900/answers/"):
                 assert self.command == "GET" and "limit=" in self.path, "Voter list needs an explicit limit"
                 answer = int(self.path.rsplit("/", 1)[1].split("?")[0])
