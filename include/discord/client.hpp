@@ -129,6 +129,9 @@ public:
     [[nodiscard]] MessageSearchResult search_messages(Snowflake guild_id,
         std::string content = {}, std::optional<Snowflake> channel_id = {},
         int limit = 25, int offset = 0) const;
+    /// @brief Search guild members by username/nickname prefix.
+    /// @throws std::invalid_argument If query is empty or limit is outside 1..1000.
+    [[nodiscard]] std::vector<User> search_members(Snowflake guild_id, std::string query, int limit = 100) const;
     /// @brief Fetch the current account over REST; works after login() without run().
     [[nodiscard]] User fetch_me() const;
     /// @brief Fetch the account's guild list, requesting approximate counts where available.

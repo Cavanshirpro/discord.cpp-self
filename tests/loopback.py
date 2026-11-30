@@ -124,7 +124,10 @@ class Http(http.server.BaseHTTPRequestHandler):
                 data = [message()]
             elif self.path == "/api/channels/200/pins":
                 data = [message()]
+            elif self.path.startswith("/api/guilds/400/members/search") and self.command == "GET":
+                data = [{"user": {"id": "100", "username": "cavan"}}]
             elif self.path.startswith("/api/guilds/400/messages/search") and self.command == "GET":
+                data = {"total_results": 1, "messages": [[message()]]}
                 data = {"total_results": 1, "messages": [[message()]]}
             elif self.path == "/api/channels/200/messages/900/pins" and self.command in ("PUT", "DELETE"):
                 status, data = 204, None

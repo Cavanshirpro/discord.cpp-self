@@ -344,4 +344,25 @@ MessageSearchResult Client::search_messages(Snowflake guild_id, std::string cont
             if (item.is_object()) result.messages.push_back(item.get<Message>());
     return result;
 }
+std::vector<User> Client::search_members(Snowflake guild_id, std::string query, int limit) const {
+    if (query.empty() || query.size() > 1024) throw std::invalid_argument("Member search query must be 1..1024 characters");
+    if (limit < 1 || limit > 1000) throw std::invalid_argument("Member search limit must be 1..1000");
+    auto encode = [](const std::string& value) {
+        static constexpr char hex[] = "0123456789ABCDEF";
+        std::string out;
+        for (unsigned char c : value) {
+            if (std::isalnum(c) || c == '-' || c == '_' || c == '.' || c == '~') out.push_back(static_cast<char>(c));
+            else { out.push_back('%'); out.push_back(hex[c >> 4]); out.push_back(hex[c & 15]); }
+        }
+        return out;
+    };
+    const auto data = request("GET", "/guilds/" + guild_id.str() + "/members/search?query=" + encode(query) +
+                             "&limit=" + std::to_string(limit));
+    if (!data.is_array()) throw ProtocolError("Member search response must be an array");
+    std::vector<User> result;
+    for (const auto& item : data) {
+        if (item.is_object() && item.contains("user")) result.push_back(item.at("user").get<User>());
+    }
+    return result;
+}
 }
