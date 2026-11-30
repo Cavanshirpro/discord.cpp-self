@@ -1,5 +1,6 @@
 /build/
 /.cache/
+/.devstate/
 /.idea/
 /.vscode/*
 !/.vscode/extensions.json
