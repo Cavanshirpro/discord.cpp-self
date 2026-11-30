@@ -134,6 +134,11 @@ sent.unpin();
 sent.acknowledge();
 auto pinned = channel.pins();
 client.set_presence({.status = "idle", .since = 1700000000000});
+discord::MessageOptions poll_options;
+poll_options.poll = discord::PollOptions{.question = "Pick one", .answers = {"First", "Second"}};
+auto poll_message = channel.send(poll_options);
+auto voters = poll_message.poll_voters(1);
+auto ended = poll_message.end_poll();
 ```
 
 `history(limit=50, before={})` accepts 1–100 and returns newest first.
@@ -147,6 +152,15 @@ marks the message read; mention additionally records a notification count.
 `set_presence()` queues a Gateway status update (`online`, `idle`, `dnd` or
 `invisible`); `since` is only valid with `idle` and the update is sent once the
 session is established.
+
+Polls are created through `MessageOptions::poll` (`PollOptions`: question
+1–300 chars, 1–10 answers of 1–55 chars, duration 1–768 hours); content may be
+empty when a poll is set. Received messages expose `Message::poll` with
+answers, expiry, layout and any reported results. `poll_voters(answer_id,
+limit=100, after={})` lists voters (1–100 per page) and `end_poll()` ends the
+account's own poll, returning the updated snapshot. Poll creation, voter
+listing and ending are covered by offline fixtures only; voting is not exposed
+because Discord blocks app-side poll voting.
 
 `MessageOptions` contains `content`, `allow_mentions=false`,
 `mention_author=false` and optional `reply_to`. Empty new message text is rejected.

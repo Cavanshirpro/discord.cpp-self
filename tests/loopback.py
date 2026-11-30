@@ -93,7 +93,18 @@ class Http(http.server.BaseHTTPRequestHandler):
                     state.rate_limit_heartbeats = state.heartbeats
                     status, data = 429, {"retry_after": 0.70, "global": True}
                 else:
-                    data = message(content=body["content"])
+                    if "poll" in body:
+                        poll = body["poll"]
+                        assert poll["question"]["text"] and 1 <= len(poll["answers"]) <= 10
+                        assert poll["layout_type"] == 1 and 1 <= poll["duration"] <= 768
+                        data = message(content=body["content"])
+                        data["poll"] = {"question": {"text": poll["question"]["text"]},
+                                        "answers": [{"answer_id": index + 1, "poll_media": item["poll_media"]}
+                                                    for index, item in enumerate(poll["answers"])],
+                                        "expiry": "2026-12-01T00:00:00Z",
+                                        "allow_multiselect": poll["allow_multiselect"], "layout_type": 1}
+                    else:
+                        data = message(content=body["content"])
                     if state.sends == 3:
                         assert body["message_reference"]["message_id"] == "900"
             elif self.path == "/api/channels/200/messages/900" and self.command == "PATCH":
@@ -104,6 +115,12 @@ class Http(http.server.BaseHTTPRequestHandler):
                 data = [message()]
             elif self.path == "/api/channels/200/messages/900/pins" and self.command in ("PUT", "DELETE"):
                 status, data = 204, None
+            elif self.path.startswith("/api/channels/200/polls/900/answers/"):
+                assert self.command == "GET" and "limit=" in self.path, "Voter list needs an explicit limit"
+                answer = int(self.path.rsplit("/", 1)[1].split("?")[0])
+                data = {"users": [{"id": "100", "username": "cavan"}]} if answer == 1 else {"users": []}
+            elif self.path == "/api/channels/200/polls/900/expire" and self.command == "POST":
+                data = message(content="poll ended")
             elif self.path == "/api/channels/200/messages/900/ack" and self.command == "POST":
                 assert isinstance(body["mention"], bool), "Acknowledgement must send an explicit mention flag"
                 state.acks.append(body["mention"])
@@ -315,7 +332,7 @@ def main():
             if result.returncode or state.errors:
                 raise RuntimeError(f"{mode}: {result.stdout} {result.stderr} {state.errors}")
             if mode == "basic":
-                assert state.sends == 3 and state.connections == 2
+                assert state.sends == 4 and state.connections == 2
                 assert ("PUT", "/api/channels/200/messages/900/reactions/a%3Ab/@me") in state.operations
                 assert ("PUT", "/api/channels/200/messages/900/pins") in state.operations
                 assert ("DELETE", "/api/channels/200/messages/900/pins") in state.operations

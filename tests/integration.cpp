@@ -90,6 +90,13 @@ int main(int argc, char** argv) {
             check(client.create_dm(100).id == discord::Snowflake{200}, "DM failed");
             client.channel(200).typing();
             client.set_presence({.status = "dnd"});
+            discord::MessageOptions poll_options;
+            poll_options.poll = discord::PollOptions{.question = "Pick one", .answers = {"First", "Second"}};
+            const auto poll_message = client.channel(200).send(poll_options);
+            check(poll_message.poll && poll_message.poll->answers.size() == 2, "Poll send lost the poll payload");
+            check(poll_message.poll_voters(1).size() == 1, "Poll voter listing failed");
+            check(poll_message.poll_voters(3).empty(), "Unknown poll answer returned voters");
+            check(poll_message.end_poll().content == "poll ended", "End poll failed");
             sent.remove();
         });
         client.on_message([&](const discord::Message& message) {

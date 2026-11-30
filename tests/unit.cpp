@@ -56,6 +56,32 @@ void models() {
     CHECK(replied.reference == std::optional<discord::Snowflake>{6} && replied.flags == 2);
     const auto plain = Json{{"id", "8"}, {"channel_id", "200"}, {"author", {{"id", "42"}, {"username", "cavan"}}}}.get<discord::Message>();
     CHECK(!plain.reference && plain.flags == 0);
+    const auto poll = Json{{"question", {{"text", "Which?"}}},
+        {"answers", Json::array({{{"answer_id", 1}, {"poll_media", {{"text", "A"}}}},
+                                 {{"answer_id", 2}, {"poll_media", {{"text", "B"}}}}})},
+        {"expiry", "2026-12-01T00:00:00Z"}, {"allow_multiselect", true}, {"layout_type", 1},
+        {"results", {{"is_finalized", false}, {"answer_counts", Json::array({{{"id", 1}, {"count", 3}, {"me_voted", true}}})}}}}.get<discord::Poll>();
+    CHECK(poll.question == "Which?" && poll.answers.size() == 2 && poll.answers[1].answer_id == 2);
+    CHECK(poll.allow_multiselect && poll.expiry == "2026-12-01T00:00:00Z" && !poll.results_finalized);
+    CHECK(poll.results.size() == 1 && poll.results[0].count == 3 && poll.results[0].me_voted);
+    discord::PollOptions poll_options;
+    poll_options.question = "Which?";
+    poll_options.answers = {"A", "B"};
+    const auto poll_json = poll_options.json();
+    CHECK(poll_json["duration"] == 24 && poll_json["layout_type"] == 1 && poll_json["answers"].size() == 2);
+    discord::PollOptions empty_poll;
+    throws<std::invalid_argument>([] { (void)discord::PollOptions{}.json(); });
+    empty_poll.question = "Q";
+    throws<std::invalid_argument>([] { (void)discord::PollOptions{}.json(); });
+    empty_poll.answers = {"only"};
+    empty_poll.duration_hours = 0;
+    throws<std::invalid_argument>([&] { (void)empty_poll.json(); });
+    discord::MessageOptions poll_message;
+    poll_message.poll = poll_options;
+    CHECK(poll_message.json().contains("poll") && poll_message.json()["content"] == "");
+    throws<std::invalid_argument>([] { (void)discord::Message{}.poll_voters(0); });
+    throws<std::invalid_argument>([] { (void)discord::Message{}.poll_voters(1, 101); });
+    throws<discord::Error>([] { (void)discord::Message{}.end_poll(); }); // Unbound message fails before any request.
     discord::MessageOptions options;
     options.content = "hello @everyone";
     options.reply_to = Snowflake{123};

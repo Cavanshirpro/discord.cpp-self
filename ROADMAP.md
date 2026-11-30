@@ -30,6 +30,7 @@ remain outside coverage even when an internal endpoint exists.
 - [x] Message pins (`pin`/`unpin`/`pins`) and read acknowledgements.
 - [x] Presence/status updates through Gateway op 3.
 - [x] Reply-reference and flag parsing on received messages.
+- [x] Poll creation, voter listing and ending (creation/voter/end offline-tested).
 
 ## Next: transport and ordinary client state
 

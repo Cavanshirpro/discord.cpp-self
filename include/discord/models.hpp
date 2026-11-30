@@ -142,6 +142,40 @@ struct Attachment {
 /// @brief Deserialize attachment metadata.
 void from_json(const Json& in, Attachment& value);
 
+/// @brief One poll answer: Discord's assigned ID and its display text.
+struct PollAnswer {
+    int answer_id = 0; ///< ID Discord assigns to the answer; 0 in outgoing payloads.
+    std::string text; ///< Answer text; at most 55 characters.
+};
+/// @brief Per-answer poll tally as reported by Discord; absent means unknown results.
+struct PollResult {
+    int answer_id = 0; ///< Answer the count belongs to.
+    int count = 0; ///< Number of votes for the answer.
+    bool me_voted = false; ///< Whether the current account voted for the answer.
+};
+/// @brief Poll snapshot carried by a received message; creation uses PollOptions.
+struct Poll {
+    std::string question; ///< Question text; at most 300 characters.
+    std::vector<PollAnswer> answers; ///< 1 to 10 answers in display order.
+    std::string expiry; ///< ISO-8601 expiry timestamp; empty when absent.
+    bool allow_multiselect = false; ///< Whether voters may pick several answers.
+    int layout_type = 1; ///< Poll layout; Discord currently supports 1 only.
+    bool results_finalized = false; ///< Whether Discord finished the exact tally.
+    std::vector<PollResult> results; ///< Per-answer counts; empty when unknown.
+};
+/// @brief Deserialize a poll payload.
+void from_json(const Json& in, Poll& value);
+
+/// @brief Outgoing poll definition; validated when the message options serialize.
+struct PollOptions {
+    std::string question; ///< Question text; 1 to 300 characters.
+    std::vector<std::string> answers; ///< 1 to 10 answer texts, each 1 to 55 characters.
+    int duration_hours = 24; ///< Open duration in hours, 1 to 768 (32 days).
+    bool allow_multiselect = false; ///< Whether voters may pick several answers.
+    /// @brief Serialize to the API poll-create object with length and count checks.
+    [[nodiscard]] Json json() const;
+};
+
 /// @brief Fresh 24-character request ID for message deduplication; not an account-safety mechanism.
 [[nodiscard]] std::string new_message_nonce();
 /// @brief Outgoing text/reply settings. Mention notifications are disabled by default.
@@ -152,7 +186,8 @@ struct MessageOptions {
     std::optional<Snowflake> reply_to; ///< Optional message ID to reference as a reply.
     std::string nonce = new_message_nonce(); ///< Reuse the same options/nonce when resolving an ambiguous send.
     bool enforce_nonce = true; ///< Return an existing recent message rather than create a duplicate.
-    /// @brief Serialize these options to the API payload; empty content is rejected.
+    std::optional<PollOptions> poll; ///< Optional poll to create; content may then be empty.
+    /// @brief Serialize these options to the API payload; a message needs content or a poll.
     [[nodiscard]] Json json() const;
 };
 
@@ -219,6 +254,7 @@ public:
     bool tts = false; ///< Whether the message is marked text-to-speech.
     std::optional<Snowflake> reference; ///< Message this one replies to, when present.
     std::uint64_t flags = 0; ///< Discord message-flag bitmask; 0 when absent.
+    std::optional<Poll> poll; ///< Poll carried by this message, when present.
 
     /// @brief Return a bound channel handle without an HTTP metadata request.
     [[nodiscard]] Channel channel() const;
@@ -240,6 +276,13 @@ public:
     void unpin() const;
     /// @brief Mark this message as read; mention also records a notification count.
     void acknowledge(bool mention = false) const;
+    /// @brief List accounts that voted for one poll answer; 1..100 per page, newest first.
+    /// @throws std::invalid_argument If limit is outside 1..100.
+    [[nodiscard]] std::vector<User> poll_voters(int answer_id, int limit = 100,
+                                                std::optional<Snowflake> after = {}) const;
+    /// @brief End this account's poll early; returns the updated message snapshot.
+    /// @throws HttpError With 403 if the poll belongs to another account.
+    [[nodiscard]] Message end_poll() const;
     /// @brief Build this message's browser URL; makes no request.
     [[nodiscard]] std::string jump_url() const;
     /// @brief Internal binding hook used by Client and model factories.

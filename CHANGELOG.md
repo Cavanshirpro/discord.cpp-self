@@ -8,6 +8,10 @@
   `dnd`, `invisible`), queued until the session is established.
 - Parse `Message::reference` (reply target) and `Message::flags` from
   `MESSAGE_CREATE` payloads instead of dropping them.
+- Add polls: `Poll`/`PollAnswer`/`PollResult` parsing, `PollOptions`,
+  `MessageOptions::poll`, `Channel`-free `Message::poll_voters()` and
+  `Message::end_poll()`; create/voter/end endpoints covered by fixtures.
+  Poll voting is not exposed (Discord blocks app-side voting).
 
 ## v0.2.3 (package 0.2.3) - 2026-11-30
 

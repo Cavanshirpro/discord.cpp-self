@@ -113,6 +113,38 @@ void from_json(const Json& in, Attachment& value) {
     value.url = in.value("url", "");
     value.size = in.value("size", std::uint64_t{});
 }
+void from_json(const Json& in, Poll& value) {
+    if (!in.is_object()) throw ProtocolError("Poll must be an object");
+    value.question = in.at("question").value("text", "");
+    value.answers.clear();
+    for (const auto& item : in.value("answers", Json::array())) {
+        PollAnswer answer;
+        answer.answer_id = item.value("answer_id", 0);
+        answer.text = item.at("poll_media").value("text", "");
+        value.answers.push_back(std::move(answer));
+    }
+    value.expiry = in.value("expiry", "");
+    value.allow_multiselect = in.value("allow_multiselect", false);
+    value.layout_type = in.value("layout_type", 1);
+    value.results.clear();
+    if (const auto found = in.find("results"); found != in.end() && found->is_object()) {
+        value.results_finalized = found->value("is_finalized", false);
+        for (const auto& item : found->value("answer_counts", Json::array()))
+            value.results.push_back({item.value("id", 0), item.value("count", 0), item.value("me_voted", false)});
+    }
+}
+Json PollOptions::json() const {
+    if (question.empty() || question.size() > 300) throw std::invalid_argument("Poll question must be 1..300 characters");
+    if (answers.empty() || answers.size() > 10) throw std::invalid_argument("Poll needs 1..10 answers");
+    if (duration_hours < 1 || duration_hours > 768) throw std::invalid_argument("Poll duration must be 1..768 hours");
+    Json list = Json::array();
+    for (const auto& answer : answers) {
+        if (answer.empty() || answer.size() > 55) throw std::invalid_argument("Poll answers must be 1..55 characters");
+        list.push_back({{"poll_media", {{"text", answer}}}});
+    }
+    return {{"question", {{"text", question}}}, {"answers", std::move(list)},
+            {"duration", duration_hours}, {"allow_multiselect", allow_multiselect}, {"layout_type", 1}};
+}
 std::string new_message_nonce() {
     std::random_device random;
     constexpr char hex[] = "0123456789abcdef";
@@ -125,13 +157,14 @@ std::string new_message_nonce() {
     return value;
 }
 Json MessageOptions::json() const {
-    if (content.empty()) throw std::invalid_argument("A message needs text content");
+    if (content.empty() && !poll) throw std::invalid_argument("A message needs text content or a poll");
     if (nonce.empty() || nonce.size() > 25 || std::any_of(nonce.begin(), nonce.end(), [](unsigned char c) { return c < 33 || c > 126; }))
         throw std::invalid_argument("Message nonce must be 1..25 printable ASCII characters");
     Json out{{"content", content}, {"allowed_mentions", {
         {"parse", allow_mentions ? Json::array({"users", "roles", "everyone"}) : Json::array()},
         {"replied_user", mention_author}}}, {"nonce", nonce}, {"enforce_nonce", enforce_nonce}};
     if (reply_to) out["message_reference"] = {{"message_id", *reply_to}, {"fail_if_not_exists", false}};
+    if (poll) out["poll"] = poll->json();
     return out;
 }
 void from_json(const Json& in, Channel& value) {
@@ -200,6 +233,7 @@ void from_json(const Json& in, Message& value) {
     if (const auto found = in.find("message_reference"); found != in.end() && found->is_object())
         value.reference = optional_field<Snowflake>(*found, "message_id");
     value.flags = in.value("flags", std::uint64_t{});
+    value.poll = optional_field<Poll>(in, "poll");
 }
 Channel Message::channel() const {
     Channel result;
@@ -233,6 +267,23 @@ void Message::pin() const { lock_rest(rest_)->request("PUT", message_path(channe
 void Message::unpin() const { lock_rest(rest_)->request("DELETE", message_path(channel_id, id) + "/pins"); }
 void Message::acknowledge(bool mention) const {
     lock_rest(rest_)->request("POST", message_path(channel_id, id) + "/ack", {{"mention", mention}});
+}
+std::vector<User> Message::poll_voters(int answer_id, int limit, std::optional<Snowflake> after) const {
+    if (answer_id < 1) throw std::invalid_argument("Poll answer ID must be positive");
+    if (limit < 1 || limit > 100) throw std::invalid_argument("Poll voter limit must be between 1 and 100");
+    auto path = "/channels/" + channel_id.str() + "/polls/" + id.str() + "/answers/" + std::to_string(answer_id) +
+                "?limit=" + std::to_string(limit);
+    if (after) path += "&after=" + after->str();
+    const auto data = lock_rest(rest_)->request("GET", path);
+    if (!data.is_object()) throw ProtocolError("Poll voter response must be an object");
+    std::vector<User> result;
+    for (const auto& item : data.value("users", Json::array())) result.push_back(item.get<User>());
+    return result;
+}
+Message Message::end_poll() const {
+    auto rest = lock_rest(rest_);
+    return bound_message(rest->request(
+        "POST", "/channels/" + channel_id.str() + "/polls/" + id.str() + "/expire"), rest);
 }
 std::string Message::jump_url() const {
     return "https://discord.com/channels/" + (guild_id ? guild_id->str() : "@me") + "/" + channel_id.str() + "/" + id.str();
