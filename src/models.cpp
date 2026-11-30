@@ -287,6 +287,14 @@ Message Message::end_poll() const {
     return bound_message(rest->request(
         "POST", "/channels/" + channel_id.str() + "/polls/" + id.str() + "/expire"), rest);
 }
+Message Message::forward(Snowflake target_channel, std::string content) const {
+    Json reference{{"type", 1}, {"message_id", id}, {"channel_id", channel_id}};
+    if (guild_id) reference["guild_id"] = *guild_id;
+    Json body{{"message_reference", reference}};
+    if (!content.empty()) body["content"] = std::move(content);
+    auto rest = lock_rest(rest_);
+    return bound_message(rest->request("POST", "/channels/" + target_channel.str() + "/messages", body), rest);
+}
 std::string Message::jump_url() const {
     return "https://discord.com/channels/" + (guild_id ? guild_id->str() : "@me") + "/" + channel_id.str() + "/" + id.str();
 }

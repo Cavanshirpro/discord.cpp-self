@@ -17,6 +17,8 @@
 - Add guild message search: `Client::search_messages(guild_id, content, channel_id,
   limit=25, offset=0)` returning `MessageSearchResult` (total + flattened matches);
   offline fixture covers the happy path.
+- Add `Message::forward(target_channel, content = {})` for forwarding a message;
+  offline fixture covers the route and reference.
 
 ## v0.2.3 (package 0.2.3) - 2026-11-30
 

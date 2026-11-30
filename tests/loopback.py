@@ -109,6 +109,10 @@ class Http(http.server.BaseHTTPRequestHandler):
                         assert body["message_reference"]["message_id"] == "900"
             elif self.path == "/api/channels/200/messages/900" and self.command == "PATCH":
                 data = message(content=body["content"])
+            elif self.path.startswith("/api/channels/201/messages") and self.command == "POST":
+                assert body["message_reference"]["type"] == 1 and body["message_reference"]["message_id"] == "900"
+                data = message(content=body.get("content", ""), identifier="901")
+                data["message_reference"] = {"type": 1, "message_id": "900", "channel_id": "200"}
             elif self.path == "/api/channels/200/messages?limit=1":
                 data = [message()]
             elif self.path == "/api/channels/200/pins":

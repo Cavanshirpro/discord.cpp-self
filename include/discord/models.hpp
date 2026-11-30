@@ -283,6 +283,9 @@ public:
     /// @brief End this account's poll early; returns the updated message snapshot.
     /// @throws HttpError With 403 if the poll belongs to another account.
     [[nodiscard]] Message end_poll() const;
+    /// @brief Forward this message to another channel; returns the new snapshot.
+    /// @throws HttpError If the account lacks permission or the target is unreachable.
+    [[nodiscard]] Message forward(Snowflake target_channel, std::string content = {}) const;
     /// @brief Build this message's browser URL; makes no request.
     [[nodiscard]] std::string jump_url() const;
     /// @brief Internal binding hook used by Client and model factories.
