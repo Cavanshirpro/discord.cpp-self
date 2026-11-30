@@ -24,6 +24,16 @@ try {
     New-Item -ItemType Directory -Path (Join-Path $taskRoot 'build') -Force | Out-Null
     $taskMls = Get-PinnedSource mlspp 'https://github.com/cisco/mlspp.git' 'fc724c3100ce3b5d8565dbd6d93648a440991a8c'
     $taskDave = Get-PinnedSource libdave 'https://github.com/discord/libdave.git' '6396c90aedbb9a6ee117ea9ce1ce9832af6a3375'
+    # GCC 15 and later report false maybe-uninitialized warnings inside the
+    # pinned mlspp std::variant code and mlspp treats every warning as an error.
+    # Relax only that third-party warning policy; mlspp's revision stays pinned.
+    $taskMlsCmake = Join-Path $taskMls 'CMakeLists.txt'
+    $taskMlsText = Get-Content -LiteralPath $taskMlsCmake -Raw
+    $taskGnuFlags = 'add_compile_options(-Wall -pedantic -Wextra -Werror -Wmissing-declarations -Wno-dangling-reference)'
+    if ($taskMlsText.Contains($taskGnuFlags)) {
+        $taskMlsText = $taskMlsText.Replace($taskGnuFlags, $taskGnuFlags.Replace('-Werror', '-Wno-error'))
+        Set-Content -LiteralPath $taskMlsCmake -Value $taskMlsText -NoNewline
+    }
     $taskPrefix = (Join-Path $taskRoot 'build/native-prefix').Replace('\', '/')
     $taskMlsBuild = Join-Path $taskRoot 'build/mlspp-build'
     $taskDaveBuild = Join-Path $taskRoot 'build/libdave-build'
