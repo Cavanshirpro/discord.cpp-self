@@ -6,11 +6,11 @@ layer. Comparison checked on 2026-10-20 against the reference project's
 [message API](https://github.com/dolfies/discord.py-self/blob/master/discord/abc.py)
 and [HTTP implementation](https://github.com/dolfies/discord.py-self/blob/master/discord/http.py).
 
-The table describes v0.2.2, including its optional
+The table describes v0.2.3, including its optional
 [camera/microphone/Go Live backend](MEDIA.md) through C++ RTP/DAVE and native FFmpeg.
 The future user-client scope is tracked in the [research inventory](USER_API_SCOPE.md).
 
-| Area | discord.cpp-self 0.2.2 |
+| Area | discord.cpp-self 0.2.3 |
 | --- | --- |
 | Language/API | C++20 values, callbacks and synchronous REST; no Python API compatibility |
 | Async model | Dedicated Gateway thread; coroutine REST is planned |
@@ -20,6 +20,7 @@ The future user-client scope is tracked in the [research inventory](USER_API_SCO
 | Profiles/members | Visible user/profile/guild-member data and extended profile JSON |
 | Relationships | List and request operations; no broad relationship-management surface |
 | Gateway | Heartbeat/ACK, reconnect/resume, invalid sessions, fragmentation and zlib-stream |
+| TLS/HTTP identity | Optional curl-impersonate profile and CA bundle for REST, Gateway and media WebSockets; disabled by default |
 | Rate limits | Serialized per client; route/shared-bucket/global deadlines with bounded retry |
 | Cache/events | Bounded message cache, patches and raw events; no comprehensive guild/member cache |
 | Commands | Small own-message prefix router; no full command extension framework |

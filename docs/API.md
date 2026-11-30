@@ -1,4 +1,4 @@
-# API reference — 0.2.2
+# API reference — 0.2.3
 
 Include `<discord/discord.hpp>`. Public names live in namespace `discord`.
 `Json` is an alias for `nlohmann::json`.
