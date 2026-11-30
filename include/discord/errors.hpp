@@ -3,6 +3,7 @@
 // Licensed under LGPL-3.0-or-later; see NOTICE, LICENSE and COPYING.
 #pragma once
 #include <nlohmann/json.hpp>
+#include <optional>
 #include <stdexcept>
 #include <string>
 
@@ -29,6 +30,12 @@ public:
     int status; ///< HTTP status, such as 401, 403 or 429.
     int code; ///< Discord JSON error code, or zero when unavailable.
     Json details; ///< Parsed response body, preserving unknown Discord fields without secrets.
+    /// @brief Return the CAPTCHA challenge key, when Discord provided one.
+    [[nodiscard]] std::optional<std::string> captcha_key() const {
+        if (details.is_object() && details.contains("captcha_key") && details["captcha_key"].is_string())
+            return details["captcha_key"].get<std::string>();
+        return std::nullopt;
+    }
 };
 /// @brief A Gateway WebSocket close, retaining the numeric close code.
 class GatewayError : public Error {
