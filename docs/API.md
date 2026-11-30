@@ -129,6 +129,10 @@ sent.react("emoji_name:123456789012345678");
 sent.unreact("emoji_name:123456789012345678");
 auto recent = channel.history(25);
 auto exact = channel.fetch_message(sent.id);
+sent.pin();
+sent.unpin();
+sent.acknowledge();
+auto pinned = channel.pins();
 ```
 
 `history(limit=50, before={})` accepts 1–100 and returns newest first.
@@ -136,6 +140,9 @@ auto exact = channel.fetch_message(sent.id);
 missing or neighboring messages produce HTTP 404/code 10008. `typing()` sends a
 typing indicator. `Message::remove()` deletes the message. `channel()` creates
 a bound handle; `jump_url()` formats a guild/DM message URL.
+`pin()`/`unpin()` change the pin state of one message, `pins()` lists the
+channel's pinned messages in the API's order, and `acknowledge(mention=false)`
+marks the message read; mention additionally records a notification count.
 
 `MessageOptions` contains `content`, `allow_mentions=false`,
 `mention_author=false` and optional `reply_to`. Empty new message text is rejected.

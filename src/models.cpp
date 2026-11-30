@@ -178,6 +178,14 @@ std::vector<Message> Channel::history(int limit, std::optional<Snowflake> before
 void Channel::typing() const {
     lock_rest(rest_)->request("POST", "/channels/" + id.str() + "/typing");
 }
+std::vector<Message> Channel::pins() const {
+    auto rest = lock_rest(rest_);
+    auto data = rest->request("GET", "/channels/" + id.str() + "/pins");
+    if (!data.is_array()) throw ProtocolError("Pinned message response must be an array");
+    std::vector<Message> result;
+    for (const auto& item : data) result.push_back(bound_message(item, rest));
+    return result;
+}
 void from_json(const Json& in, Message& value) {
     value.id = in.at("id").get<Snowflake>();
     value.channel_id = in.at("channel_id").get<Snowflake>();
@@ -217,6 +225,11 @@ void Message::react(std::string emoji) const {
 }
 void Message::unreact(std::string emoji) const {
     lock_rest(rest_)->request("DELETE", message_path(channel_id, id) + "/reactions/" + detail::encode_path(emoji) + "/@me");
+}
+void Message::pin() const { lock_rest(rest_)->request("PUT", message_path(channel_id, id) + "/pins"); }
+void Message::unpin() const { lock_rest(rest_)->request("DELETE", message_path(channel_id, id) + "/pins"); }
+void Message::acknowledge(bool mention) const {
+    lock_rest(rest_)->request("POST", message_path(channel_id, id) + "/ack", {{"mention", mention}});
 }
 std::string Message::jump_url() const {
     return "https://discord.com/channels/" + (guild_id ? guild_id->str() : "@me") + "/" + channel_id.str() + "/" + id.str();

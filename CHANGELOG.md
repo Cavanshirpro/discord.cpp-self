@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add `Message::pin()`, `Message::unpin()`, `Message::acknowledge()` and
+  `Channel::pins()` for pin and read-state operations.
+
 ## v0.2.3 (package 0.2.3) - 2026-11-30
 
 - Change file and live capture inputs independently during a voice session,

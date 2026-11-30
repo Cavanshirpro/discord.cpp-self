@@ -183,6 +183,8 @@ public:
     /// @param before Optional exclusive upper message ID for fetching older messages.
     /// @throws std::invalid_argument If limit is outside 1..100.
     [[nodiscard]] std::vector<Message> history(int limit = 50, std::optional<Snowflake> before = {}) const;
+    /// @brief Fetch this channel's pinned messages in the API's returned order.
+    [[nodiscard]] std::vector<Message> pins() const;
     /// @brief Send one typing indicator; does not start a background repeating task.
     void typing() const;
 
@@ -223,6 +225,12 @@ public:
     void react(std::string emoji) const;
     /// @brief Remove only the current account's reaction for the specified emoji.
     void unreact(std::string emoji) const;
+    /// @brief Pin this message in its channel; requires the account's permissions.
+    void pin() const;
+    /// @brief Remove this message's pin in its channel.
+    void unpin() const;
+    /// @brief Mark this message as read; mention also records a notification count.
+    void acknowledge(bool mention = false) const;
     /// @brief Build this message's browser URL; makes no request.
     [[nodiscard]] std::string jump_url() const;
     /// @brief Internal binding hook used by Client and model factories.

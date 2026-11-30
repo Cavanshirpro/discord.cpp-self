@@ -98,6 +98,13 @@ class Http(http.server.BaseHTTPRequestHandler):
                 data = message(content=body["content"])
             elif self.path == "/api/channels/200/messages?limit=1":
                 data = [message()]
+            elif self.path == "/api/channels/200/pins":
+                data = [message()]
+            elif self.path == "/api/channels/200/messages/900/pins" and self.command in ("PUT", "DELETE"):
+                status, data = 204, None
+            elif self.path == "/api/channels/200/messages/900/ack" and self.command == "POST":
+                assert body == {"mention": False}, "Acknowledgement must send an explicit mention flag"
+                data = {"version": 1, "id": "900"}
             elif self.path.startswith("/api/channels/200/messages?limit=1&around="):
                 identifier = self.path.rsplit("=", 1)[1]
                 data = [] if identifier == "902" else [message()]
@@ -301,6 +308,10 @@ def main():
             if mode == "basic":
                 assert state.sends == 3 and state.connections == 2
                 assert ("PUT", "/api/channels/200/messages/900/reactions/a%3Ab/@me") in state.operations
+                assert ("PUT", "/api/channels/200/messages/900/pins") in state.operations
+                assert ("DELETE", "/api/channels/200/messages/900/pins") in state.operations
+                assert ("POST", "/api/channels/200/messages/900/ack") in state.operations
+                assert ("GET", "/api/channels/200/pins") in state.operations
             if mode == "auto_reply":
                 assert state.sends == 2, f"Unexpected auto-reply count: {state.sends}"
                 assert [item["message_reference"]["message_id"] for item in state.replies] == ["310", "320"]
