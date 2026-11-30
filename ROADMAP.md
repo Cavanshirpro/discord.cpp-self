@@ -11,7 +11,7 @@ eligibility limits. A planned item is not an implemented API or a promise that
 Discord will expose it to every account. Features unavailable to ordinary users
 remain outside coverage even when an internal endpoint exists.
 
-## Shipped foundation: 0.1 and 0.2
+## Shipped foundation: 0.1 to 0.2.3
 
 - [x] C++20 static/shared library, installed CMake package, Conan/vcpkg recipes.
 - [x] User-token authentication, bounded HTTP retries and route/global rate limits.
@@ -21,6 +21,8 @@ remain outside coverage even when an internal endpoint exists.
 - [x] Optional C++ DAVE/RTP media: guild voice, camera, file audio and Go Live.
 - [x] Receive/listen/record remote speech, cameras and watched Go Live streams.
 - [x] Source/channel controls, participant/viewer snapshots and transport metrics.
+- [x] Optional browser TLS/HTTP identity profiles shared by REST, Gateway and media transports.
+- [x] In-place live input switching that keeps an active voice session connected.
 - [x] Offline HTTP/Gateway/media tests and anonymized live validation records.
 
 ## Next: transport and ordinary client state
