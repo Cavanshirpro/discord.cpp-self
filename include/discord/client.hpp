@@ -148,6 +148,12 @@ public:
     /// @brief Send a friend request to a user; this is a real account mutation.
     /// @throws VerificationRequired If Discord requests verification/CAPTCHA; not automatically retried.
     void send_friend_request(Snowflake user_id) const;
+    /// @brief Block an account; this is a real account mutation.
+    void block_user(Snowflake user_id) const;
+    /// @brief Unblock a previously blocked account.
+    void unblock_user(Snowflake user_id) const;
+    /// @brief Remove a friendship or pending request without blocking.
+    void remove_relationship(Snowflake user_id) const;
     /// @brief Open or retrieve a DM channel with the recipient; does not send a message.
     [[nodiscard]] Channel create_dm(Snowflake recipient) const;
     /// @brief Send a text message to a channel; mentions default to disabled.

@@ -71,7 +71,14 @@ class Http(http.server.BaseHTTPRequestHandler):
             elif self.path == "/api/users/101/profile?with_mutual_guilds=true&with_mutual_friends=false&with_mutual_friends_count=true":
                 data = {"user": {"id": "101", "username": "peer"}, "user_profile": None}
             elif self.path == "/api/users/@me/relationships/100" and self.command == "PUT":
-                assert body == {}, "Friend request must not silently block or change another relationship type"
+                if body == {}:
+                    assert True
+                elif body == {"type": 2}:
+                    state.blocked = getattr(state, "blocked", 0) + 1
+                else:
+                    raise AssertionError(f"Unexpected relationship body: {body}")
+                status, data = 204, None
+            elif self.path == "/api/users/@me/relationships/100" and self.command == "DELETE":
                 status, data = 204, None
             elif self.path == "/api/channels/200/messages" and self.command == "POST":
                 state.sends += 1

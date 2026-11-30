@@ -285,6 +285,15 @@ std::vector<Relationship> Client::fetch_relationships() const {
 void Client::send_friend_request(Snowflake user_id) const {
     (void)request("PUT", "/users/@me/relationships/" + user_id.str(), Json::object());
 }
+void Client::block_user(Snowflake user_id) const {
+    (void)request("PUT", "/users/@me/relationships/" + user_id.str(), {{"type", 2}});
+}
+void Client::unblock_user(Snowflake user_id) const {
+    (void)request("DELETE", "/users/@me/relationships/" + user_id.str());
+}
+void Client::remove_relationship(Snowflake user_id) const {
+    (void)request("DELETE", "/users/@me/relationships/" + user_id.str());
+}
 std::vector<Channel> Client::fetch_channels(Snowflake guild_id) const {
     auto channels = request("GET", "/guilds/" + guild_id.str() + "/channels").get<std::vector<Channel>>();
     for (auto& channel : channels) channel.bind(impl_->rest);

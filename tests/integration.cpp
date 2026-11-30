@@ -88,6 +88,9 @@ int main(int argc, char** argv) {
             check(client.fetch_user(101).id == discord::Snowflake{101}, "Profile fallback for a denied bare user route failed");
             check(client.fetch_relationships().front().type == discord::RelationshipType::implicit, "Relationship lookup failed");
             client.send_friend_request(100);
+            client.block_user(100);
+            client.unblock_user(100);
+            client.remove_relationship(100);
             check(client.fetch_channel(200).id == discord::Snowflake{200}, "Fetch channel failed");
             check(client.create_dm(100).id == discord::Snowflake{200}, "DM failed");
             client.channel(200).typing();
