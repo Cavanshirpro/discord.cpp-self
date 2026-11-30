@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.2.3 (package 0.2.3) - 2026-11-30
 
 - Change file and live capture inputs independently during a voice session,
   with optional camera and Go Live changes in the same command.
