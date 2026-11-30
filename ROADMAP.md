@@ -25,6 +25,12 @@ remain outside coverage even when an internal endpoint exists.
 - [x] In-place live input switching that keeps an active voice session connected.
 - [x] Offline HTTP/Gateway/media tests and anonymized live validation records.
 
+## Unreleased (after 0.2.3)
+
+- [x] Message pins (`pin`/`unpin`/`pins`) and read acknowledgements.
+- [x] Presence/status updates through Gateway op 3.
+- [x] Reply-reference and flag parsing on received messages.
+
 ## Next: transport and ordinary client state
 
 - [ ] Typed CAPTCHA challenge data and explicit caller-supplied completion retry.
@@ -32,9 +38,9 @@ remain outside coverage even when an internal endpoint exists.
 - [ ] Structured API errors and pending verification/MFA operations, preserving
   unknown fields without leaking secrets into exception text or logs.
 - [ ] Attachments/cloud uploads with progress, cancellation and signed-URL expiry.
-- [ ] Message search, pins, forwarding, polls and full thread/forum operations.
-- [ ] Read state, acknowledgements, mention counts and notification settings.
-- [ ] Presence/status updates; complete friend/block/request and group-DM actions.
+- [ ] Message search, forwarding, polls and full thread/forum operations.
+- [ ] Mention counts and notification settings.
+- [ ] Complete friend/block/request and group-DM actions.
 - [ ] READY/supplemental state, guild subscriptions, member lists and cache patches.
 - [ ] A shared cancellable REST scheduler and asynchronous adapter where needed
   by client workloads; preserve the small synchronous entry points.
