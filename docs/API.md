@@ -152,8 +152,6 @@ marks the message read; mention additionally records a notification count.
 `set_presence()` queues a Gateway status update (`online`, `idle`, `dnd` or
 `invisible`); `since` is only valid with `idle` and the update is sent once the
 session is established.
-
-Polls are created through `MessageOptions::poll` (`PollOptions`: question
 1–300 chars, 1–10 answers of 1–55 chars, duration 1–768 hours); content may be
 empty when a poll is set. Received messages expose `Message::poll` with
 answers, expiry, layout and any reported results. `poll_voters(answer_id,

@@ -234,7 +234,7 @@ Json Rest::request(std::string method, std::string path, Json body) {
             throw VerificationRequired(response.status);
         // Account restrictions are not normal bucket exhaustion, even on HTTP 429.
         if (response.status >= 400 && (code == 40002 || code == 40003 || code == 40004 || code == 20026))
-            throw HttpError(response.status, code, message);
+            throw HttpError(response.status, code, message, data);
         if (response.status == 429) {
             std::optional<double> retry;
             if (data.is_object() && data.contains("retry_after") && data["retry_after"].is_number())
@@ -242,7 +242,7 @@ Json Rest::request(std::string method, std::string path, Json body) {
             if (!retry) {
                 if (const auto it = response.headers.find("retry-after"); it != response.headers.end()) retry = seconds(it->second);
             }
-            if (!retry) throw HttpError(429, code, message + "; missing retry_after");
+            if (!retry) throw HttpError(429, code, message + "; missing retry_after", data);
             const auto wait = rate_delay(*retry);
             const auto reset = Clock::now() + wait;
             const auto global_header = response.headers.find("x-ratelimit-global");
@@ -251,13 +251,13 @@ Json Rest::request(std::string method, std::string path, Json body) {
             if (global) global_until_ = std::max(global_until_, reset);
             else blocked_[limit_key] = std::max(blocked_[limit_key], reset);
             // Retain the server's deadline even when this invocation gives up.
-            if (attempt >= options_.max_rate_limit_retries) throw HttpError(429, code, message + "; rate limit retry budget exhausted");
+            if (attempt >= options_.max_rate_limit_retries) throw HttpError(429, code, message + "; rate limit retry budget exhausted", data);
             if (*retry * 1000.0 > static_cast<double>(options_.max_rate_limit_wait.count()))
                 throw Error("Discord rate limit exceeds max_rate_limit_wait");
             continue;
         }
         if (response.status < 200 || response.status >= 300) {
-            throw HttpError(response.status, code, message);
+            throw HttpError(response.status, code, message, data);
         }
         if (data.is_discarded()) throw ProtocolError("Discord returned invalid JSON");
         const auto remaining = response.headers.find("x-ratelimit-remaining");

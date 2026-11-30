@@ -2,10 +2,12 @@
 // Copyright (C) 2026 Cavanshirpro
 // Licensed under LGPL-3.0-or-later; see NOTICE, LICENSE and COPYING.
 #pragma once
+#include <nlohmann/json.hpp>
 #include <stdexcept>
 #include <string>
 
 namespace discord {
+using Json = nlohmann::json;
 /// @brief Base exception for library failures; derived from std::runtime_error.
 class Error : public std::runtime_error {
 public:
@@ -21,11 +23,12 @@ class Cancelled : public Error { using Error::Error; };
 class HttpError : public Error {
 public:
     /// @brief Construct an HTTP failure with its status, Discord code and explanation.
-    HttpError(int status, int code, std::string message)
+    HttpError(int status, int code, std::string message, Json details = nullptr)
         : Error("Discord HTTP " + std::to_string(status) + " (" + std::to_string(code) + "): " + message),
-          status(status), code(code) {}
+          status(status), code(code), details(std::move(details)) {}
     int status; ///< HTTP status, such as 401, 403 or 429.
     int code; ///< Discord JSON error code, or zero when unavailable.
+    Json details; ///< Parsed response body, preserving unknown Discord fields without secrets.
 };
 /// @brief A Gateway WebSocket close, retaining the numeric close code.
 class GatewayError : public Error {
