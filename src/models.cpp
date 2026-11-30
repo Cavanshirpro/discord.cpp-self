@@ -228,6 +228,15 @@ void Channel::delete_messages(const std::vector<Snowflake>& ids) const {
     for (const auto& message_id : ids) values.push_back(message_id.str());
     lock_rest(rest_)->request("POST", "/channels/" + this->id.str() + "/messages/bulk-delete", {{"messages", values}});
 }
+Channel Message::start_thread(std::string name, std::optional<int> auto_archive_minutes) const {
+    if (name.empty() || name.size() > 100) throw std::invalid_argument("Thread name must be 1..100 characters");
+    Json body{{"name", std::move(name)}};
+    if (auto_archive_minutes) body["auto_archive_duration"] = *auto_archive_minutes;
+    auto rest = lock_rest(rest_);
+    auto channel = rest->request("POST", "/channels/" + channel_id.str() + "/messages/" + id.str() + "/threads", body).get<Channel>();
+    channel.bind(rest);
+    return channel;
+}
 void from_json(const Json& in, Message& value) {
     value.id = in.at("id").get<Snowflake>();
     value.channel_id = in.at("channel_id").get<Snowflake>();

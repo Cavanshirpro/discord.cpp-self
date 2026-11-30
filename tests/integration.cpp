@@ -97,6 +97,8 @@ int main(int argc, char** argv) {
             check(forwarded.reference == std::optional<discord::Snowflake>{900}, "Forwarded message lost its reference");
             client.channel(200).delete_messages({discord::Snowflake{900}, discord::Snowflake{901}});
             check(true, "Bulk delete completed");
+            const auto thread = sent.start_thread("discussion");
+            check(thread.id == discord::Snowflake{300} && thread.name == "discussion", "Thread start failed");
             discord::MessageOptions poll_options;
             poll_options.poll = discord::PollOptions{.question = "Pick one", .answers = {"First", "Second"}};
             const auto poll_message = client.channel(200).send(poll_options);

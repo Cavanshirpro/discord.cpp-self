@@ -288,6 +288,9 @@ public:
     /// @brief Forward this message to another channel; returns the new snapshot.
     /// @throws HttpError If the account lacks permission or the target is unreachable.
     [[nodiscard]] Message forward(Snowflake target_channel, std::string content = {}) const;
+    /// @brief Start a public thread on this message; returns the new thread channel.
+    [[nodiscard]] Channel start_thread(std::string name,
+        std::optional<int> auto_archive_minutes = {}) const;
     /// @brief Build this message's browser URL; makes no request.
     [[nodiscard]] std::string jump_url() const;
     /// @brief Internal binding hook used by Client and model factories.

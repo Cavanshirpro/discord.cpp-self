@@ -121,6 +121,9 @@ class Http(http.server.BaseHTTPRequestHandler):
                 data = {"total_results": 1, "messages": [[message()]]}
             elif self.path == "/api/channels/200/messages/900/pins" and self.command in ("PUT", "DELETE"):
                 status, data = 204, None
+            elif self.path == "/api/channels/200/messages/900/threads" and self.command == "POST":
+                assert 1 <= len(body["name"]) <= 100
+                data = {"id": "300", "name": body["name"], "type": 11, "parent_id": "200"}
             elif self.path == "/api/channels/200/messages/bulk-delete" and self.command == "POST":
                 assert len(body["messages"]) == 2, "Bulk delete must send exactly the requested IDs"
                 status, data = 204, None
