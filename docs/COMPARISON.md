@@ -15,7 +15,7 @@ The future user-client scope is tracked in the [research inventory](USER_API_SCO
 | Language/API | C++20 values, callbacks and synchronous REST; no Python API compatibility |
 | Async model | Dedicated Gateway thread; coroutine REST is planned |
 | Authentication | Raw user tokens; separate bot support is outside this project |
-| Messaging | Send/reply/edit/delete/reactions/history/typing/DM implemented |
+| Messaging | Send/reply/edit/delete/reactions/history/typing/pins/read acks/presence/DM implemented |
 | User-specific routes | Around-based single-message lookup, recipients-array DM creation, user guild listing |
 | Profiles/members | Visible user/profile/guild-member data and extended profile JSON |
 | Relationships | List and request operations; no broad relationship-management surface |
