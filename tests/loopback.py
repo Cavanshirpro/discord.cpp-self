@@ -27,6 +27,7 @@ class State:
         self.sends = 0
         self.heartbeats = 0
         self.presences = []
+        self.acks = []
         self.errors = []
         self.operations = []
         self.replies = []
@@ -104,7 +105,8 @@ class Http(http.server.BaseHTTPRequestHandler):
             elif self.path == "/api/channels/200/messages/900/pins" and self.command in ("PUT", "DELETE"):
                 status, data = 204, None
             elif self.path == "/api/channels/200/messages/900/ack" and self.command == "POST":
-                assert body == {"mention": False}, "Acknowledgement must send an explicit mention flag"
+                assert isinstance(body["mention"], bool), "Acknowledgement must send an explicit mention flag"
+                state.acks.append(body["mention"])
                 data = {"version": 1, "id": "900"}
             elif self.path.startswith("/api/channels/200/messages?limit=1&around="):
                 identifier = self.path.rsplit("=", 1)[1]
@@ -318,6 +320,7 @@ def main():
                 assert ("PUT", "/api/channels/200/messages/900/pins") in state.operations
                 assert ("DELETE", "/api/channels/200/messages/900/pins") in state.operations
                 assert ("POST", "/api/channels/200/messages/900/ack") in state.operations
+                assert state.acks == [False, True], state.acks
                 assert ("GET", "/api/channels/200/pins") in state.operations
                 assert [item["status"] for item in state.presences] == ["dnd"], state.presences
             if mode == "auto_reply":
