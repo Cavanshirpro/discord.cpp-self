@@ -81,6 +81,10 @@ struct Client::Impl {
         catch (const std::exception& error) {
             if (error_handler) error_handler(error); else throw;
         }
+        catch (...) {
+            if (error_handler) error_handler(Error("Unknown non-standard exception in callback"));
+            else throw;
+        }
     }
     void dispatch(const RawEvent& event) {
         const auto& data = event.data;
