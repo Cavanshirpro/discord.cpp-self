@@ -115,12 +115,14 @@ void from_json(const Json& in, Attachment& value) {
 }
 void from_json(const Json& in, Poll& value) {
     if (!in.is_object()) throw ProtocolError("Poll must be an object");
-    value.question = in.at("question").value("text", "");
+    const auto question = in.value("question", Json::object());
+    value.question = question.is_object() ? question.value("text", "") : "";
     value.answers.clear();
     for (const auto& item : in.value("answers", Json::array())) {
         PollAnswer answer;
         answer.answer_id = item.value("answer_id", 0);
-        answer.text = item.at("poll_media").value("text", "");
+        const auto media = item.value("poll_media", Json::object());
+        answer.text = media.is_object() ? media.value("text", "") : "";
         value.answers.push_back(std::move(answer));
     }
     value.expiry = in.value("expiry", "");
