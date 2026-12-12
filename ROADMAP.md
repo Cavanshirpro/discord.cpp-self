@@ -87,6 +87,14 @@ generic automation framework here. Personal test interfaces, recordings and
 account data are separate from the published library. C++ runtime independence
 and clear ownership/lifetimes remain release requirements.
 
+## Proposed delivery order
+
+Use the linked checks to identify gaps first. If the current implementation already passes, record the evidence and skip the change. These proposals carry no release commitment.
+
+1. Classify missing fields against documented user API scope. [Checks 1.1 and 1.2](ARCHITECTURE.md#L15-L27)
+2. Reconcile late REST results with newer gateway state. [Checks 2.1 and 2.2](ARCHITECTURE.md#L29-L41)
+3. Qualify media cancellation on both static and shared consumers. [Checks 3.1 and 3.2](ARCHITECTURE.md#L43-L55)
+
 ## Verification plan
 
 Baseline `212040dc46`. Read the [architecture preamble](ARCHITECTURE.md#system-boundary) and [agent rules](AGENTS.md). These proposed checks track evidence separately from feature delivery. Existing release plans and policies retain their priority.
