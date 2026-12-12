@@ -86,3 +86,21 @@ UI toolkit, large command framework, telemetry platform, CAPTCHA solver or
 generic automation framework here. Personal test interfaces, recordings and
 account data are separate from the published library. C++ runtime independence
 and clear ownership/lifetimes remain release requirements.
+
+## Verification plan
+
+Baseline `212040dc46`. Read the [architecture preamble](ARCHITECTURE.md#system-boundary) and [agent rules](AGENTS.md). These proposed checks track evidence separately from feature delivery. Existing release plans and policies retain their priority.
+
+Start with 1.1. Use its baseline for downstream comparisons. Within each group establish the normal case before the edge case. Record revision, environment, path, input and observed result beside each completed leaf. Keep partial work open and add child IDs without renumbering. Recheck parents after every change.
+
+- [ ] 1.0 Protocol models — [contract](ARCHITECTURE.md#L15-L19)
+  - [ ] 1.1 Decode a recorded synthetic resource and compare identifiers and optional fields. [Evidence criteria](ARCHITECTURE.md#L21-L23)
+  - [ ] 1.2 Remove optional fields and verify unknown data cannot overwrite an existing value. [Evidence criteria](ARCHITECTURE.md#L25-L27)
+
+- [ ] 2.0 Session consistency — [contract](ARCHITECTURE.md#L29-L33)
+  - [ ] 2.1 Replay a synthetic update and compare resulting client state. [Evidence criteria](ARCHITECTURE.md#L35-L37)
+  - [ ] 2.2 Replay the same update after reconnect and check no duplicate visible item appears. [Evidence criteria](ARCHITECTURE.md#L39-L41)
+
+- [ ] 3.0 Media ownership — [contract](ARCHITECTURE.md#L43-L47)
+  - [ ] 3.1 Exercise a local synthetic media lifecycle and verify cleanup. [Evidence criteria](ARCHITECTURE.md#L49-L51)
+  - [ ] 3.2 Cancel initialization and check no device action or lingering callback occurs. [Evidence criteria](ARCHITECTURE.md#L53-L55)
